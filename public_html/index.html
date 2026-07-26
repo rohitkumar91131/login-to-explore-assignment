@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Enrollment Form</title>
+    <!-- Bootstrap CSS for grid layout -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <!-- jQuery -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <!-- JsonPowerDB Commons JS -->
+    <script src="https://login2explore.com/jpdb/resources/js/0.0.3/jpdb-commons.js"></script>
+
+    <!-- Custom Sexy UI Styles -->
+    <style>
+        body {
+            /* Smooth modern gradient background */
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .form-card {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            max-width: 550px;
+            width: 100%;
+        }
+
+        .page-header {
+            border-bottom: none;
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 0;
+        }
+
+        label {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            border-radius: 8px;
+            border: 1.5px solid #e0e0e0;
+            padding: 10px 15px;
+            height: auto;
+            box-shadow: none;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.15);
+        }
+
+        .form-control:disabled {
+            background-color: #f8f9fa;
+            cursor: not-allowed;
+        }
+
+        .btn {
+            border-radius: 8px;
+            padding: 12px 25px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 13px;
+            transition: all 0.3s ease;
+            margin: 0 5px;
+        }
+
+        .btn-primary { 
+            background-color: #4a90e2; 
+            border: none; 
+        }
+        
+        .btn-warning { 
+            background-color: #f39c12; 
+            border: none; 
+            color: white;
+        }
+        
+        .btn-default { 
+            border: 1.5px solid #dcdcdc; 
+            background: transparent;
+            color: #555;
+        }
+
+        /* Hover effects for buttons that are NOT disabled */
+        .btn-primary:hover:not([disabled]) { 
+            background-color: #357abd; 
+            transform: translateY(-2px); 
+            box-shadow: 0 6px 15px rgba(74, 144, 226, 0.3);
+        }
+        
+        .btn-warning:hover:not([disabled]) { 
+            background-color: #d68910; 
+            color: white; 
+            transform: translateY(-2px); 
+            box-shadow: 0 6px 15px rgba(243, 156, 18, 0.3);
+        }
+        
+        .btn-default:hover:not([disabled]) { 
+            background-color: #f1f1f1; 
+            transform: translateY(-2px); 
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .status-box {
+            min-height: 24px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: color 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px; /* Space between icon and text */
+        }
+
+        /* CSS Loading Spinner */
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4a90e2;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .attribution {
+            margin-top: 35px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            font-size: 13px;
+            color: #888;
+        }
+        
+        .attribution a {
+            color: #4a90e2;
+            text-decoration: none;
+            font-weight: 700;
+            transition: color 0.2s ease;
+        }
+        
+        .attribution a:hover {
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-card">
+        <div class="page-header text-center">
+            <h2>Student Enrollment</h2>
+        </div>
+        
+        <form id="studentForm" method="post">
+            <div class="form-group">
+                <label for="rollNo">Roll No:</label>
+                <input type="text" class="form-control" id="rollNo" placeholder="Enter Roll No..." autocomplete="off" oninput="debounceGetStudent()">
+            </div>
+            
+            <div class="form-group">
+                <label for="fullName">Full Name:</label>
+                <input type="text" class="form-control" id="fullName" placeholder="Enter Full Name" disabled>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    <label for="class">Class:</label>
+                    <input type="text" class="form-control" id="class" placeholder="Enter Class" disabled>
+                </div>
+                <div class="col-md-6 form-group">
+                    <label for="birthDate">Birth Date:</label>
+                    <input type="date" class="form-control" id="birthDate" disabled>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="address">Address:</label>
+                <input type="text" class="form-control" id="address" placeholder="Enter Address" disabled>
+            </div>
+            
+            <div class="form-group">
+                <label for="enrollmentDate">Enrollment Date:</label>
+                <input type="date" class="form-control" id="enrollmentDate" disabled>
+            </div>
+
+            <!-- Status Message Display -->
+            <div id="statusMsg" class="text-center status-box"></div>
+
+            <div class="text-center">
+                <button type="button" class="btn btn-primary" id="save" onclick="saveData()" disabled>Save</button>
+                <button type="button" class="btn btn-warning" id="update" onclick="updateData()" disabled>Update</button>
+                <button type="button" class="btn btn-default" id="reset" onclick="resetForm()" disabled>Reset</button>
+            </div>
+            
+            <!-- Powered By Attribution -->
+            <div class="text-center attribution">
+                ⚡ Powered by <a href="https://login2explore.com/" target="_blank">JsonPowerDB</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // --- Configuration Details ---
+        var jpdbBaseURL = 'http://api.login2explore.com:5577';
+        var jpdbIRL = '/api/irl';
+        var jpdbIML = '/api/iml';
+        var stuDBName = 'SCHOOL-DB';
+        var stuRelationName = 'STUDENT-TABLE';
+        
+        // REPLACE THIS WITH YOUR TOKEN
+        var connToken = 'YOUR_CONNECTION_TOKEN_HERE'; 
+
+        var debounceTimer;
+
+        $('#rollNo').focus();
+
+        function saveRecNo2LS(jsonObj) {
+            var lvData = JSON.parse(jsonObj.data);
+            localStorage.setItem('recno', lvData.rec_no);
+        }
+
+        function getRollNoAsJsonObj() {
+            var rollNo = $('#rollNo').val();
+            var jsonStr = {
+                Roll_No: rollNo
+            };
+            return JSON.stringify(jsonStr);
+        }
+
+        function fillData(jsonObj) {
+            saveRecNo2LS(jsonObj);
+            var record = JSON.parse(jsonObj.data).record;
+            $('#fullName').val(record.Full_Name);
+            $('#class').val(record.Class);
+            $('#birthDate').val(record.Birth_Date);
+            $('#address').val(record.Address);
+            $('#enrollmentDate').val(record.Enrollment_Date);
+        }
+
+        function resetForm() {
+            $('#rollNo').val("");
+            $('#fullName').val("");
+            $('#class').val("");
+            $('#birthDate').val("");
+            $('#address').val("");
+            $('#enrollmentDate').val("");
+            
+            $('#rollNo').prop('disabled', false);
+            $('#save').prop('disabled', true);
+            $('#update').prop('disabled', true);
+            $('#reset').prop('disabled', true);
+            
+            $('#fullName').prop('disabled', true);
+            $('#class').prop('disabled', true);
+            $('#birthDate').prop('disabled', true);
+            $('#address').prop('disabled', true);
+            $('#enrollmentDate').prop('disabled', true);
+            
+            $('#statusMsg').empty(); 
+            $('#rollNo').focus();
+        }
+
+        function validateData() {
+            var rollNo, fullName, stuClass, birthDate, address, enrollmentDate;
+            rollNo = $('#rollNo').val();
+            fullName = $('#fullName').val();
+            stuClass = $('#class').val();
+            birthDate = $('#birthDate').val();
+            address = $('#address').val();
+            enrollmentDate = $('#enrollmentDate').val();
+
+            if (rollNo === '') {
+                alert('Roll No missing');
+                $('#rollNo').focus();
+                return "";
+            }
+            if (fullName === '') {
+                alert('Full Name missing');
+                $('#fullName').focus();
+                return "";
+            }
+            if (stuClass === '') {
+                alert('Class missing');
+                $('#class').focus();
+                return "";
+            }
+            if (birthDate === '') {
+                alert('Birth Date missing');
+                $('#birthDate').focus();
+                return "";
+            }
+            if (address === '') {
+                alert('Address missing');
+                $('#address').focus();
+                return "";
+            }
+            if (enrollmentDate === '') {
+                alert('Enrollment Date missing');
+                $('#enrollmentDate').focus();
+                return "";
+            }
+
+            var jsonStrObj = {
+                Roll_No: rollNo,
+                Full_Name: fullName,
+                Class: stuClass,
+                Birth_Date: birthDate,
+                Address: address,
+                Enrollment_Date: enrollmentDate
+            };
+            return JSON.stringify(jsonStrObj);
+        }
+
+        // --- DEBOUNCE FUNCTION ---
+        function debounceGetStudent() {
+            clearTimeout(debounceTimer); 
+            
+            var rollNo = $('#rollNo').val().trim();
+            if (rollNo === "") {
+                $('#statusMsg').empty(); 
+                return; 
+            }
+            
+            $('#statusMsg').empty(); 
+            
+            debounceTimer = setTimeout(function() {
+                getStudent();
+            }, 600); 
+        }
+
+        // --- FETCHING DATA ---
+        function getStudent() {
+            var rollNo = $('#rollNo').val();
+            if (rollNo === "") return; 
+            
+            // 1. Tell the UI to show the loader
+            $('#statusMsg').html('<div class="loader"></div><span>Searching...</span>').css("color", "#4a90e2");
+            
+            // 2. Give the browser a tiny 100ms pause to actually draw the loader on the screen BEFORE freezing to search
+            setTimeout(function() {
+                var rollNoJsonObj = getRollNoAsJsonObj();
+                var getRequest = createGET_BY_KEYRequest(connToken, stuDBName, stuRelationName, rollNoJsonObj);
+                
+                jQuery.ajaxSetup({async: false});
+                var resJsonObj = executeCommandAtGivenBaseUrl(getRequest, jpdbBaseURL, jpdbIRL);
+                jQuery.ajaxSetup({async: true});
+
+                if (resJsonObj.status === 400) {
+                    $('#statusMsg').html('<span>✨ New Student! Fill in the details to save.</span>').css("color", "#27ae60");
+                    
+                    $('#save').prop('disabled', false);
+                    $('#reset').prop('disabled', false);
+                    
+                    $('#fullName').prop('disabled', false);
+                    $('#class').prop('disabled', false);
+                    $('#birthDate').prop('disabled', false);
+                    $('#address').prop('disabled', false);
+                    $('#enrollmentDate').prop('disabled', false);
+                    
+                    $('#fullName').focus();
+                } else if (resJsonObj.status === 200) {
+                    $('#statusMsg').html('<span>✅ Record found! You can now update it.</span>').css("color", "#f39c12");
+                    
+                    $('#rollNo').prop('disabled', true);
+                    fillData(resJsonObj);
+                    
+                    $('#update').prop('disabled', false);
+                    $('#reset').prop('disabled', false);
+                    
+                    $('#fullName').prop('disabled', false);
+                    $('#class').prop('disabled', false);
+                    $('#birthDate').prop('disabled', false);
+                    $('#address').prop('disabled', false);
+                    $('#enrollmentDate').prop('disabled', false);
+                    
+                    $('#fullName').focus();
+                }
+            }, 100); // 100 milliseconds delay
+        }
+
+        // --- SAVING DATA ---
+        function saveData() {
+            var jsonStrObj = validateData();
+            if (jsonStrObj === '') {
+                return;
+            }
+            
+            $('#statusMsg').html('<div class="loader"></div><span>Saving data...</span>').css("color", "#4a90e2"); 
+            
+            // Give the browser time to render the loader before freezing
+            setTimeout(function() {
+                var putRequest = createPUTRequest(connToken, jsonStrObj, stuDBName, stuRelationName);
+                jQuery.ajaxSetup({async: false});
+                var resJsonObj = executeCommandAtGivenBaseUrl(putRequest, jpdbBaseURL, jpdbIML);
+                jQuery.ajaxSetup({async: true});
+                
+                alert("Data saved successfully!");
+                resetForm();
+            }, 100);
+        }
+
+        // --- UPDATING DATA ---
+        function updateData() {
+            var jsonChg = validateData();
+            if (jsonChg === '') {
+                return;
+            }
+            
+            $('#statusMsg').html('<div class="loader"></div><span>Updating data...</span>').css("color", "#4a90e2"); 
+            $('#update').prop('disabled', true);
+            
+            // Give the browser time to render the loader before freezing
+            setTimeout(function() {
+                var updateRequest = createUPDATERecordRequest(connToken, jsonChg, stuDBName, stuRelationName, localStorage.getItem('recno'));
+                jQuery.ajaxSetup({async: false});
+                var resJsonObj = executeCommandAtGivenBaseUrl(updateRequest, jpdbBaseURL, jpdbIML);
+                jQuery.ajaxSetup({async: true});
+                
+                alert("Data updated successfully!");
+                resetForm();
+            }, 100);
+        }
+    </script>
+</body>
+</html>
